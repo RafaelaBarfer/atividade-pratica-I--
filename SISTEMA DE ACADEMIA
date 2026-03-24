@@ -1,0 +1,163 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class Program
+{
+    static List<string> nomes = new List<string>();
+    static List<string> grupos = new List<string>();
+    static List<double> cargas = new List<double>();
+    static List<int> repeticoes = new List<int>();
+
+    static void Main(string[] args)
+    {
+        int opcao;
+        do
+        {
+            Console.WriteLine("\n--- SISTEMA DE ACADEMIA ---");
+            Console.WriteLine("1- Adicionar exercicio");
+            Console.WriteLine("2- Listar exercicios");
+            Console.WriteLine("3- Buscar exercicio por nome");
+            Console.WriteLine("4- Filtrar por grupo muscular");
+            Console.WriteLine("5- Calcular carga total do treino");
+            Console.WriteLine("6- Exibir exercicio mais pesado");
+            Console.WriteLine("7- Remover exercicio");
+            Console.WriteLine("0- Sair");
+            Console.Write("Escolha uma opcao: ");
+
+            if (!int.TryParse(Console.ReadLine(), out opcao))
+            {
+                Console.WriteLine("Entrada invalida! Digite um numero.");
+                continue;
+            }
+
+            switch (opcao)
+            {
+                case 1: AdicionarExercicio(); break;
+                case 2: ListarExercicios(); break;
+                case 3: BuscarPorNome(); break;
+                case 4: FiltrarPorGrupo(); break;
+                case 5: CalcularCargaTotal(); break;
+                case 6: ExibirMaisPesado(); break;
+                case 7: RemoverExercicio(); break;
+                case 0: Console.WriteLine("Saindo..."); break;
+                default: Console.WriteLine("Opcao inexistente!"); break;
+            }
+        } while (opcao != 0);
+    }
+
+    static void AdicionarExercicio()
+    {
+        Console.Write("Nome do exercicio: ");
+        string nome = Console.ReadLine();
+        while (string.IsNullOrWhiteSpace(nome))
+        {
+            Console.Write("Digite um nome valido: ");
+            nome = Console.ReadLine();
+        }
+
+        Console.Write("Grupo muscular: ");
+        string grupo = Console.ReadLine();
+
+        double carga;
+        Console.Write("Carga (kg): ");
+        while (!double.TryParse(Console.ReadLine(), out carga) || carga < 0)
+        {
+            Console.Write("Digite um numero >= 0: ");
+        }
+
+        int reps;
+        Console.Write("Repeticoes: ");
+        while (!int.TryParse(Console.ReadLine(), out reps) || reps < 1)
+        {
+            Console.Write("Digite um numero >= 1: ");
+        }
+
+        nomes.Add(nome);
+        grupos.Add(grupo);
+        cargas.Add(carga);
+        repeticoes.Add(reps);
+        Console.WriteLine("Cadastrado com sucesso!");
+    }
+
+    static void ListarExercicios()
+    {
+        if (nomes.Count == 0)
+        {
+            Console.WriteLine("Lista vazia.");
+            return;
+        }
+
+        for (int i = 0; i < nomes.Count; i++)
+        {
+            Console.WriteLine($"{nomes[i]} - {grupos[i]} - {cargas[i]}kg - {repeticoes[i]} reps");
+        }
+    }
+
+    static void BuscarPorNome()
+    {
+        Console.Write("Nome: ");
+        string busca = Console.ReadLine();
+        int indice = nomes.FindIndex(x => x.Equals(busca, StringComparison.OrdinalIgnoreCase));
+
+        if (indice != -1)
+        {
+            Console.WriteLine($"{nomes[indice]} - {grupos[indice]} - {cargas[indice]}kg");
+        }
+        else
+        {
+            Console.WriteLine("Exercicio nao encontrado.");
+        }
+    }
+
+    static void FiltrarPorGrupo()
+    {
+        Console.Write("Grupo muscular: ");
+        string grupoBusca = Console.ReadLine();
+        var filtrados = nomes.Where((n, i) => grupos[i].Equals(grupoBusca, StringComparison.OrdinalIgnoreCase));
+
+        if (!filtrados.Any())
+        {
+            Console.WriteLine("Nada encontrado.");
+            return;
+        }
+
+        foreach (var item in filtrados)
+        {
+            Console.WriteLine(item);
+        }
+    }
+
+    static void CalcularCargaTotal()
+    {
+        Console.WriteLine($"Carga total: {cargas.Sum()}kg");
+    }
+
+    static void ExibirMaisPesado()
+    {
+        if (cargas.Count == 0) return;
+        double max = cargas.Max();
+        int indice = cargas.IndexOf(max);
+        Console.WriteLine($"Mais pesado: {nomes[indice]} ({max}kg)");
+    }
+
+    static void RemoverExercicio()
+    {
+        Console.Write("Nome para remover: ");
+        string nomeRemover = Console.ReadLine();
+        int indice = nomes.FindIndex(x => x.Equals(nomeRemover, StringComparison.OrdinalIgnoreCase));
+
+        if (indice != -1)
+        {
+            nomes.RemoveAt(indice);
+            grupos.RemoveAt(indice);
+            cargas.RemoveAt(indice);
+            repeticoes.RemoveAt(indice);
+            Console.WriteLine("Removido.");
+        }
+        else
+        {
+            Console.WriteLine("Nao encontrado.");
+        }
+    }
+}
